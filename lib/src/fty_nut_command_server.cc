@@ -55,7 +55,7 @@ static std::set<std::string> deviceCommandRequesterNut(nut::TcpClient& client, c
 
 static std::map<int, std::string> daisyChainRequesterDatabase(tntdb::Connection& conn, const std::string& asset)
 {
-    log_debug("deviceCommandRequesterNut (asset: %s)", asset.c_str());
+    log_debug("daisyChainRequesterDatabase (asset: %s)", asset.c_str());
 
     auto daisyChain = DBAssets::select_daisy_chain(conn, asset);
 
@@ -274,12 +274,12 @@ static dto::commands::Commands ftyTranslateHighLevelCommand(
         {"powersource.off.stagger", "load.off.delay"},
         {"powersource.on", "load.on"},
         {"powersource.on.delay", "load.on.delay"},
-        {"powersource.on.stagger", "load.on.delay"}
+        {"powersource.on.stagger", "load.on.delay"},
     };
 
     const static std::set<std::string> powerSourceStaggerCommands = {
         {"powersource.off.stagger"},
-        {"powersource.on.stagger"}
+        {"powersource.on.stagger"},
     };
 
     auto commandMapping = powerSourceCommandMapping.find(command.command);
@@ -432,18 +432,15 @@ static dto::commands::CommandDescriptions queryPowerChainPowerCommands(const std
         {"powersource.cycle.delay", "Cycle power source(s) of asset with delay (seconds)"},
     };
 
-    auto fct = [&asset] (const std::string& command, const std::string& description) -> dto::commands::CommandDescription {
-        dto::commands::CommandDescription commandDescription;
-        commandDescription.asset       = asset;
-        commandDescription.command     = command;
-        commandDescription.description = description;
-        return commandDescription;
-    };
-
     dto::commands::CommandDescriptions result;
 
-    for (const auto& generatedCommand : generatedCommands) {
-        result.push_back(fct(generatedCommand.first, generatedCommand.second));
+    for (const auto& command : generatedCommands) {
+        dto::commands::CommandDescription desc;
+        desc.asset       = asset;
+        desc.command     = command.first;
+        desc.description = command.second;
+
+        result.push_back(desc);
     }
 
     return result;
